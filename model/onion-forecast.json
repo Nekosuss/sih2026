@@ -1,0 +1,87 @@
+{
+  "label": "Onion",
+  "unit": "\u20b9/kg",
+  "model": "XGBoost (recursive) + rainfall & arrivals features (Nashik)",
+  "backtest_mape": 18.5,
+  "arima_baseline_mape": 20.9,
+  "persistence_baseline_mape": 21.1,
+  "hist": [
+    12.8,
+    12.5,
+    12.2,
+    13.6,
+    13.5,
+    12.7,
+    14.0,
+    13.9,
+    13.9,
+    14.0,
+    15.5,
+    14.8
+  ],
+  "forecast": [
+    14.8,
+    14.8,
+    14.2,
+    14.5,
+    14.4,
+    14.3,
+    14.3,
+    13.6,
+    13.5,
+    13.4,
+    13.0,
+    13.5,
+    13.0,
+    13.5,
+    13.1,
+    13.4,
+    13.4,
+    13.3,
+    13.3,
+    13.5,
+    13.5,
+    13.3
+  ],
+  "band": 1.1,
+  "spikePct": -9.7,
+  "risk": 33,
+  "riskLabel": "Low risk",
+  "alertHeadline": "Forecast shows <strong>-9.7%</strong> move over 21 days",
+  "alertBody": "Model trained on 121 days of Nashik mandi prices merged with real Nashik rainfall data. XGBoost backtest MAPE 18.5% vs ARIMA(2,1,2) baseline 20.9% (the Dept.'s current method) and a naive persistence baseline of 21.1%.",
+  "memoBody": "Nashik onion prices are forecast to fall 9.7% over the next 21 days. No immediate intervention signal; continue routine monitoring.",
+  "memoQty": "\u2014",
+  "memoWindow": "Days 1\u201321",
+  "factors": [
+    {
+      "name": "Previous day price",
+      "desc": "Short-term momentum",
+      "val": 67.30000305175781,
+      "dir": "pos"
+    },
+    {
+      "name": "7-day rolling average",
+      "desc": "Underlying price level",
+      "val": 13.800000190734863,
+      "dir": "pos"
+    },
+    {
+      "name": "3-day price trend",
+      "desc": "Short-term momentum",
+      "val": 7.300000190734863,
+      "dir": "pos"
+    },
+    {
+      "name": "Weekly price trend",
+      "desc": "Medium-term momentum",
+      "val": 3.799999952316284,
+      "dir": "pos"
+    },
+    {
+      "name": "Two-week price trend",
+      "desc": "Medium-term momentum",
+      "val": 3.4000000953674316,
+      "dir": "pos"
+    }
+  ]
+}
