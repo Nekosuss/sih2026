@@ -7,6 +7,7 @@ import { AlertCard } from "./components/AlertCard";
 import { MemoCard } from "./components/MemoCard";
 import { FactorsPanel } from "./components/FactorsPanel";
 import { Footer } from "./components/Footer";
+import { Reveal } from "./components/Reveal";
 import { useCommodities } from "./hooks/useCommodities";
 import { useForecast } from "./hooks/useForecast";
 import { useTicker } from "./hooks/useTicker";
@@ -68,47 +69,54 @@ function App() {
         )}
 
         {data && (
-          <>
-            <main className="grid">
-              <section className="panel" aria-labelledby="chartTitle" style={{ opacity: loading ? 0.6 : 1 }}>
-                <div className="panel-head">
-                  <div>
-                    <h2 className="panel-title" id="chartTitle">
-                      Price forecast
-                    </h2>
-                    <p className="panel-desc" id="chartDesc">
-                      {describeForecastRange(data)}
-                    </p>
+          // Keyed by commodity so switching tabs remounts this whole block — Reveal's
+          // entrance animation replays on every switch, not just the first load, which is
+          // what makes a tab click feel like a fresh answer arriving rather than a static swap.
+          <div key={data.key}>
+            <Reveal y={20}>
+              <main className="grid">
+                <section className="panel" aria-labelledby="chartTitle" style={{ opacity: loading ? 0.6 : 1 }}>
+                  <div className="panel-head">
+                    <div>
+                      <h2 className="panel-title" id="chartTitle">
+                        Price forecast
+                      </h2>
+                      <p className="panel-desc" id="chartDesc">
+                        {describeForecastRange(data)}
+                      </p>
+                    </div>
+                    <span className="pill gold">{data.model}</span>
                   </div>
-                  <span className="pill gold">{data.model}</span>
-                </div>
-                <div className="chart-legend">
-                  <span>
-                    <i className="swatch hist"></i> Historical (actual)
-                  </span>
-                  <span>
-                    <i className="swatch fore"></i> Forecast
-                  </span>
-                  <span>
-                    <i className="swatch band"></i> Confidence band
-                  </span>
-                  {data.arimaForecast && (
+                  <div className="chart-legend">
                     <span>
-                      <i className="swatch arima"></i> ARIMA baseline (Dept.'s current method)
+                      <i className="swatch hist"></i> Historical (actual)
                     </span>
-                  )}
-                </div>
-                <ForecastChart data={data} />
-              </section>
+                    <span>
+                      <i className="swatch fore"></i> Forecast
+                    </span>
+                    <span>
+                      <i className="swatch band"></i> Confidence band
+                    </span>
+                    {data.arimaForecast && (
+                      <span>
+                        <i className="swatch arima"></i> ARIMA baseline (Dept.'s current method)
+                      </span>
+                    )}
+                  </div>
+                  <ForecastChart data={data} />
+                </section>
 
-              <aside className="side-col">
-                <AlertCard data={data} />
-                <MemoCard data={data} />
-              </aside>
-            </main>
+                <aside className="side-col">
+                  <AlertCard data={data} />
+                  <MemoCard data={data} />
+                </aside>
+              </main>
+            </Reveal>
 
-            <FactorsPanel data={data} />
-          </>
+            <Reveal y={20} delay={120}>
+              <FactorsPanel data={data} />
+            </Reveal>
+          </div>
         )}
 
         <Footer />

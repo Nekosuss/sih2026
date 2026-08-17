@@ -154,12 +154,37 @@ a {
 }
 
 header.hero {
+  position: relative;
   padding: 56px 0 40px;
   border-bottom: 1px solid var(--line);
   display: grid;
   grid-template-columns: 1.4fr 1fr;
   gap: 40px;
   align-items: end;
+  --mx: 30%;
+  --my: 20%;
+}
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(480px circle at var(--mx) var(--my), rgba(232, 163, 61, 0.1), transparent 70%);
+  z-index: 0;
+}
+.hero-copy,
+.hero-stats {
+  position: relative;
+  z-index: 1;
+}
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  line-height: 1.04;
+}
+.word {
+  display: inline-block;
+  will-change: transform;
 }
 .eyebrow {
   font-family: var(--ff-mono);
@@ -576,11 +601,23 @@ svg#forecastSvg {
   grid-template-columns: 190px 1fr 60px;
   align-items: center;
   gap: 14px;
-  padding: 11px 0;
+  padding: 11px 10px;
+  margin: 0 -10px;
+  border-radius: 8px;
   border-bottom: 1px solid var(--line);
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 .factor-row:last-child {
   border-bottom: none;
+}
+.factor-row:hover {
+  background: var(--surface-raised);
+  transform: translateX(2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .factor-row:hover {
+    transform: none;
+  }
 }
 .factor-name {
   font-size: 13.5px;
