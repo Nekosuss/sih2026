@@ -352,6 +352,11 @@ h1.title em {
   border: 1px solid var(--gold);
   height: 8px;
 }
+.swatch.arima {
+  background: var(--muted);
+  border-top: 2px dotted var(--muted);
+  height: 0;
+}
 
 .chart-wrap {
   position: relative;
@@ -385,6 +390,13 @@ svg#forecastSvg {
   stroke: var(--gold);
   stroke-width: 2.5;
   stroke-dasharray: 6 5;
+}
+.line-arima {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.75;
+  stroke-dasharray: 1.5 3.5;
+  opacity: 0.85;
 }
 .dot-today {
   fill: var(--ink);

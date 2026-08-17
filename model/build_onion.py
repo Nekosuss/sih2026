@@ -126,7 +126,7 @@ def recursive_forecast(history_df, model, steps, feature_cols):
 
 # backtest the XGBoost recursive approach the same way as ARIMA, for a fair comparison
 bt_train_feat = build_features(train_full).dropna(subset=FEATURE_COLS + ["price"])
-xgb_bt = xgb.XGBRegressor(n_estimators=200, max_depth=3, learning_rate=0.06, subsample=0.9)
+xgb_bt = xgb.XGBRegressor(n_estimators=200, max_depth=3, learning_rate=0.06, subsample=0.9, random_state=42)
 xgb_bt.fit(bt_train_feat[FEATURE_COLS], bt_train_feat["price"])
 xgb_bt_preds = recursive_forecast(train_full[["date", "price", "rain_30d", "report_count"]], xgb_bt, HOLDOUT, FEATURE_COLS)
 mape = float(np.mean(np.abs((test_full["price"].values - np.array(xgb_bt_preds)) / test_full["price"].values)) * 100)
@@ -137,7 +137,7 @@ resid_std = float(np.std(test_full["price"].values - np.array(xgb_bt_preds)))
 
 # ---------------- 5. Final model on all available data, forecast HORIZON days ahead ----------------
 full_feat = build_features(df).dropna(subset=FEATURE_COLS + ["price"])
-xgb_final = xgb.XGBRegressor(n_estimators=250, max_depth=3, learning_rate=0.06, subsample=0.9)
+xgb_final = xgb.XGBRegressor(n_estimators=250, max_depth=3, learning_rate=0.06, subsample=0.9, random_state=42)
 xgb_final.fit(full_feat[FEATURE_COLS], full_feat["price"])
 
 forecast_vals = recursive_forecast(df[["date", "price", "rain_30d", "report_count"]], xgb_final, HORIZON, FEATURE_COLS)

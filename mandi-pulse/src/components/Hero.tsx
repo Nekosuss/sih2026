@@ -1,4 +1,19 @@
-export function Hero() {
+import type { CommodityData } from "../types";
+
+interface HeroProps {
+  data: CommodityData | null;
+  trackedCount: number;
+  spikeWarnings: number;
+}
+
+export function Hero({ data, trackedCount, spikeWarnings }: HeroProps) {
+  const horizonValue = data
+    ? `${data.forecast.length - 1}${data.periodUnit === "month" ? "mo" : "d"}`
+    : "—";
+  const mapeValue = data?.backtestMape != null ? `±${data.backtestMape}%` : "—";
+  const horizonLabel = data ? `${data.label} forecast horizon` : "Forecast horizon";
+  const mapeLabel = data ? `${data.label} backtest MAPE` : "Backtest MAPE";
+
   return (
     <header className="hero">
       <div>
@@ -17,19 +32,19 @@ export function Hero() {
       </div>
       <div className="hero-stats">
         <div className="hero-stat">
-          <span className="num">7</span>
+          <span className="num">{trackedCount}</span>
           <span className="label">Commodities tracked</span>
         </div>
         <div className="hero-stat">
-          <span className="num">21d</span>
-          <span className="label">Forecast horizon</span>
+          <span className="num">{horizonValue}</span>
+          <span className="label">{horizonLabel}</span>
         </div>
         <div className="hero-stat">
-          <span className="num">±6.2%</span>
-          <span className="label">Backtest MAPE</span>
+          <span className="num">{mapeValue}</span>
+          <span className="label">{mapeLabel}</span>
         </div>
         <div className="hero-stat">
-          <span className="num">3</span>
+          <span className="num">{spikeWarnings}</span>
           <span className="label">Active spike warnings</span>
         </div>
       </div>

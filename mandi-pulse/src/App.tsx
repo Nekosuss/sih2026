@@ -9,18 +9,46 @@ import { FactorsPanel } from "./components/FactorsPanel";
 import { Footer } from "./components/Footer";
 import { useCommodities } from "./hooks/useCommodities";
 import { useForecast } from "./hooks/useForecast";
+import { useTicker } from "./hooks/useTicker";
+import { addPeriod, formatShortDate } from "./lib/dates";
+import type { CommodityData } from "./types";
+
+// Matches the risk-tier boundary used everywhere else in the UI (AlertCard's pill color,
+// FactorsPanel) — "Moderate" and above counts as an active warning worth surfacing up top.
+const SPIKE_WARNING_RISK_THRESHOLD = 40;
+
+function describeForecastRange(data: CommodityData): string {
+  const unit = data.periodUnit ?? "day";
+  const horizon = data.forecast.length - 1;
+  const histSpan = data.hist.length - 1;
+
+  if (!data.asOfDate) {
+    return `Historical mandi price vs. ${horizon}-${unit} AI forecast — ${data.label} (${data.unit})`;
+  }
+
+  const histStart = formatShortDate(addPeriod(data.asOfDate, -histSpan, unit));
+  const asOf = formatShortDate(addPeriod(data.asOfDate, 0, unit));
+  const forecastEnd = formatShortDate(addPeriod(data.asOfDate, horizon, unit));
+  return (
+    `Historical price (${histStart} – ${asOf}) vs. ${horizon}-${unit} AI forecast ` +
+    `(${asOf} – ${forecastEnd}) — ${data.label} (${data.unit})`
+  );
+}
 
 function App() {
   const commodities = useCommodities();
+  const tickerEntries = useTicker();
   const [current, setCurrent] = useState("onion");
   const { data, loading, error, retry } = useForecast(current);
 
+  const spikeWarnings = tickerEntries.filter((e) => e.risk >= SPIKE_WARNING_RISK_THRESHOLD).length;
+
   return (
     <>
-      <Ticker />
+      <Ticker entries={tickerEntries} />
 
       <div className="shell">
-        <Hero />
+        <Hero data={data} trackedCount={commodities.length} spikeWarnings={spikeWarnings} />
 
         <Tabs commodities={commodities} current={current} onChange={setCurrent} />
 
@@ -49,7 +77,7 @@ function App() {
                       Price forecast
                     </h2>
                     <p className="panel-desc" id="chartDesc">
-                      Historical mandi price vs. 21-day AI forecast — {data.label} ({data.unit})
+                      {describeForecastRange(data)}
                     </p>
                   </div>
                   <span className="pill gold">{data.model}</span>
@@ -64,6 +92,11 @@ function App() {
                   <span>
                     <i className="swatch band"></i> Confidence band
                   </span>
+                  {data.arimaForecast && (
+                    <span>
+                      <i className="swatch arima"></i> ARIMA baseline (Dept.'s current method)
+                    </span>
+                  )}
                 </div>
                 <ForecastChart data={data} />
               </section>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import anime from "animejs";
 import type { CommodityData } from "../types";
 import { useReducedMotion } from "../hooks/useReducedMotion";
+import { addPeriod, formatShortDate } from "../lib/dates";
 
 const W = 720;
 const H = 280;
@@ -16,7 +17,8 @@ interface HitPoint {
   x: number;
   y: number;
   isForecast: boolean;
-  dayLabel: string;
+  periodLabel: string;
+  dateLabel: string | null;
   value: number;
 }
 
@@ -25,6 +27,7 @@ interface Geometry {
   histPath: string;
   forePath: string;
   bandPath: string;
+  arimaPath: string | null;
   todayPoint: { x: number; y: number };
   spikePoint: { x: number; y: number } | null;
   hitPoints: HitPoint[];
@@ -38,7 +41,8 @@ function computeGeometry(d: CommodityData): Geometry {
   const allVals = d.hist.concat(
     d.forecast,
     d.forecast.map((v) => v + d.band),
-    d.forecast.map((v) => v - d.band)
+    d.forecast.map((v) => v - d.band),
+    d.arimaForecast ?? []
   );
   const min = Math.min(...allVals) * 0.95;
   const max = Math.max(...allVals) * 1.05;
@@ -63,6 +67,16 @@ function computeGeometry(d: CommodityData): Geometry {
     forePath += (i === 0 ? "M" : "L") + x(idx) + "," + y(v) + " ";
   });
 
+  let arimaPath: string | null = null;
+  if (d.arimaForecast) {
+    let path = "";
+    d.arimaForecast.forEach((v, i) => {
+      const idx = histLen - 1 + i;
+      path += (i === 0 ? "M" : "L") + x(idx) + "," + y(v) + " ";
+    });
+    arimaPath = path;
+  }
+
   let bandTop = "";
   d.forecast.forEach((v, i) => {
     const idx = histLen - 1 + i;
@@ -80,14 +94,18 @@ function computeGeometry(d: CommodityData): Geometry {
   const spikePoint =
     d.risk >= 65 ? { x: x(totalPts), y: y(d.forecast[d.forecast.length - 1]) } : null;
 
+  const unit = d.periodUnit ?? "day";
+  const unitLabel = unit === "month" ? "Month" : "Day";
   const allSeries = d.hist.concat(d.forecast.slice(1));
   const hitPoints: HitPoint[] = allSeries.map((v, i) => {
     const isForecast = i >= histLen - 1;
-    const dayLabel = isForecast ? `Day +${i - (histLen - 1)}` : `Day -${histLen - 1 - i}`;
-    return { x: x(i), y: y(v), isForecast, dayLabel, value: v };
+    const offset = isForecast ? i - (histLen - 1) : -(histLen - 1 - i);
+    const periodLabel = `${unitLabel} ${offset >= 0 ? "+" : ""}${offset}`;
+    const dateLabel = d.asOfDate ? formatShortDate(addPeriod(d.asOfDate, offset, unit)) : null;
+    return { x: x(i), y: y(v), isForecast, periodLabel, dateLabel, value: v };
   });
 
-  return { gridLines, histPath, forePath, bandPath, todayPoint, spikePoint, hitPoints };
+  return { gridLines, histPath, forePath, bandPath, arimaPath, todayPoint, spikePoint, hitPoints };
 }
 
 interface TooltipState {
@@ -110,6 +128,7 @@ export function ForecastChart({ data }: ForecastChartProps) {
   const histRef = useRef<SVGPathElement>(null);
   const foreRef = useRef<SVGPathElement>(null);
   const bandRef = useRef<SVGPathElement>(null);
+  const arimaRef = useRef<SVGPathElement>(null);
   const todayRef = useRef<SVGCircleElement>(null);
   const [tooltip, setTooltip] = useState<TooltipState>(tooltipHidden);
 
@@ -150,6 +169,12 @@ export function ForecastChart({ data }: ForecastChartProps) {
     });
     anime({ targets: bandEl, opacity: [0, 1], duration: 700, delay: 900, easing: "easeOutSine" });
     anime({ targets: todayEl, scale: [0, 1], duration: 500, delay: 1200, easing: "easeOutBack" });
+
+    const arimaEl = arimaRef.current;
+    if (arimaEl) {
+      arimaEl.style.opacity = "0";
+      anime({ targets: arimaEl, opacity: [0, 0.85], duration: 600, delay: 1400, easing: "easeOutSine" });
+    }
   }, [data, reduceMotion]);
 
   function showTooltip(point: HitPoint) {
@@ -163,7 +188,7 @@ export function ForecastChart({ data }: ForecastChartProps) {
       visible: true,
       left,
       top,
-      date: point.dayLabel,
+      date: point.dateLabel ? `${point.periodLabel} · ${point.dateLabel}` : point.periodLabel,
       price: priceText,
     });
   }
@@ -193,6 +218,7 @@ export function ForecastChart({ data }: ForecastChartProps) {
 
         <path ref={bandRef} d={geo.bandPath} className="band-area" />
         <path ref={histRef} d={geo.histPath} className="line-hist" />
+        {geo.arimaPath && <path ref={arimaRef} d={geo.arimaPath} className="line-arima" />}
         <path ref={foreRef} d={geo.forePath} className="line-fore" />
 
         <circle ref={todayRef} cx={geo.todayPoint.x} cy={geo.todayPoint.y} r={4.5} className="dot-today" />

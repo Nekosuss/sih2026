@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { CommodityData } from "../types";
+import { fetchAdvisoryPdf } from "../services/api";
 
 interface MemoCardProps {
   data: CommodityData;
 }
 
-type ExportState = "idle" | "loading" | "ready";
+type ExportState = "idle" | "loading" | "ready" | "error";
 
 export function MemoCard({ data }: MemoCardProps) {
   const [exportState, setExportState] = useState<ExportState>("idle");
@@ -17,22 +18,35 @@ export function MemoCard({ data }: MemoCardProps) {
     };
   }, []);
 
-  function handleExport() {
+  async function handleExport() {
     setExportState("loading");
-    const t1 = window.setTimeout(() => {
+    try {
+      const blob = await fetchAdvisoryPdf(data.key);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${data.key}-advisory.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+
       setExportState("ready");
-      const t2 = window.setTimeout(() => setExportState("idle"), 1800);
-      timers.current.push(t2);
-    }, 700);
-    timers.current.push(t1);
+      const t = window.setTimeout(() => setExportState("idle"), 1800);
+      timers.current.push(t);
+    } catch {
+      setExportState("error");
+      const t = window.setTimeout(() => setExportState("idle"), 2200);
+      timers.current.push(t);
+    }
   }
 
-  const buttonLabel =
-    exportState === "loading"
-      ? "Generating…"
-      : exportState === "ready"
-      ? "✓ Advisory ready (demo)"
-      : "Export advisory PDF";
+  const buttonLabel = {
+    idle: "Export advisory PDF",
+    loading: "Generating…",
+    ready: "✓ Advisory downloaded",
+    error: "Couldn't generate PDF — retry",
+  }[exportState];
 
   return (
     <section className="panel memo-card" aria-labelledby="memoTitle">
@@ -57,7 +71,7 @@ export function MemoCard({ data }: MemoCardProps) {
             <span className="fig-label">Intervention window</span>
           </div>
         </div>
-        <button className="memo-btn" onClick={handleExport}>
+        <button className="memo-btn" onClick={handleExport} disabled={exportState === "loading"}>
           {buttonLabel}
         </button>
       </div>

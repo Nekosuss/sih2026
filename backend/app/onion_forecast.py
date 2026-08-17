@@ -92,11 +92,17 @@ class _OnionModelState:
         arima_pred = arima_model.forecast(steps=HOLDOUT)
         self.arima_mape = float(np.mean(np.abs((test_full["price"].values - arima_pred) / test_full["price"].values)) * 100)
 
+        # Separate fit on ALL history (not just train_full) — this is what actually forecasts
+        # forward from today, for the chart's "here's what the Dept.'s current method would
+        # say" overlay. self.arima_mape above stays a backtest score on held-out actuals;
+        # this is a live forward projection, same as the XGBoost model gets below.
+        self.arima_full = ARIMA(self.history["price"].values, order=(2, 1, 2)).fit()
+
         persistence_pred = np.full(HOLDOUT, train_full["price"].iloc[-1])
         self.persistence_mape = float(np.mean(np.abs((test_full["price"].values - persistence_pred) / test_full["price"].values)) * 100)
 
         bt_train_feat = build_features(train_full).dropna(subset=FEATURE_COLS + ["price"])
-        bt_model = xgb.XGBRegressor(n_estimators=200, max_depth=3, learning_rate=0.06, subsample=0.9)
+        bt_model = xgb.XGBRegressor(n_estimators=200, max_depth=3, learning_rate=0.06, subsample=0.9, random_state=42)
         bt_model.fit(bt_train_feat[FEATURE_COLS], bt_train_feat["price"])
         bt_preds = recursive_forecast(train_full[["date", "price", "rain_30d", "report_count"]], bt_model, HOLDOUT)
         self.mape = float(np.mean(np.abs((test_full["price"].values - np.array(bt_preds)) / test_full["price"].values)) * 100)
@@ -152,13 +158,18 @@ def get_onion_forecast(days: int = 21) -> dict:
 
     hist_tail_qtl = state.history["price"].tail(12).round(0).tolist()
 
+    arima_forecast_qtl = state.arima_full.forecast(steps=days)
+
     return {
         "key": "onion",
         "label": "Onion",
         "unit": "₹/kg",
         "model": "XGBoost (recursive) + rainfall & arrivals features (Nashik)",
+        "asOfDate": state.history["date"].iloc[-1].date().isoformat(),
+        "backtestMape": round(state.mape, 1),
         "hist": [to_kg(v) for v in hist_tail_qtl],
         "forecast": [to_kg(last_price)] + [to_kg(v) for v in forecast_qtl],
+        "arimaForecast": [to_kg(last_price)] + [to_kg(v) for v in arima_forecast_qtl],
         "band": to_kg(state.band_qtl),
         "spikePct": spike_pct,
         "risk": risk,

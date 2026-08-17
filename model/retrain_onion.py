@@ -38,7 +38,7 @@ def main():
     print(f"Loaded {len(df)} days of history, {df['date'].min().date()} to {df['date'].max().date()}")
 
     full_feat = build_features(df).dropna(subset=FEATURE_COLS + ["price"])
-    model = xgb.XGBRegressor(n_estimators=250, max_depth=3, learning_rate=0.06, subsample=0.9)
+    model = xgb.XGBRegressor(n_estimators=250, max_depth=3, learning_rate=0.06, subsample=0.9, random_state=42)
     model.fit(full_feat[FEATURE_COLS], full_feat["price"])
 
     joblib.dump(model, "onion_model.pkl")

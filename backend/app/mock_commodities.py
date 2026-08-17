@@ -1,42 +1,11 @@
 """
-Tur, potato and gram don't have trained models yet (see CLAUDE.md — onion is
-the only real one so far). Same demo figures the frontend used to hardcode in
+Potato and gram don't have trained models yet (see CLAUDE.md — onion and tur are the
+real ones so far). Same demo figures the frontend used to hardcode in
 src/data/commodities.ts, just moved server-side so the API is the single
-source of truth for all four commodities instead of three of them living in
-the client bundle.
+source of truth instead of the mock data living in the client bundle.
 """
 
 MOCK_COMMODITIES = {
-    "tur": {
-        "key": "tur",
-        "label": "Tur (Arhar)",
-        "unit": "₹/kg",
-        "model": "XGBoost + sowing area + imports",
-        "hist": [112, 113, 111, 114, 116, 115, 118, 120, 119, 122, 124, 123],
-        "forecast": [123, 125, 126, 128, 127, 129, 130],
-        "band": 4,
-        "spikePct": 6.1,
-        "risk": 38,
-        "riskLabel": "Moderate",
-        "alertHeadline": "Forecast shows <strong>+6.1%</strong> rise over 3 weeks",
-        "alertBody": (
-            "Gradual upward drift consistent with pre-harvest tightening. No abnormal volatility "
-            "detected yet — flagged for monitoring, not immediate release."
-        ),
-        "memoBody": (
-            "Maintain current tur buffer levels; pre-position 1,500T for rapid release only if "
-            "week-4 forecast crosses the +10% volatility threshold."
-        ),
-        "memoQty": "1,500 T",
-        "memoWindow": "Contingency",
-        "factors": [
-            {"name": "Sowing area", "desc": "Marginally lower vs last kharif", "val": 22, "dir": "pos"},
-            {"name": "Import pipeline", "desc": "Scheduled Mozambique/Myanmar lots", "val": 19, "dir": "neg"},
-            {"name": "Market arrivals", "desc": "Near seasonal average", "val": 11, "dir": "pos"},
-            {"name": "MSP announcement", "desc": "Policy signal, pre-harvest", "val": 15, "dir": "pos"},
-            {"name": "Buffer stock levels", "desc": "Current reserve adequacy", "val": 14, "dir": "neg"},
-        ],
-    },
     "potato": {
         "key": "potato",
         "label": "Potato",

@@ -1,12 +1,15 @@
 import { useEffect, useRef } from "react";
 import anime from "animejs";
 import { useReducedMotion } from "../hooks/useReducedMotion";
-import { useTicker } from "../hooks/useTicker";
+import type { TickerEntry } from "../services/api";
 
-export function Ticker() {
+interface TickerProps {
+  entries: TickerEntry[];
+}
+
+export function Ticker({ entries }: TickerProps) {
   const reduceMotion = useReducedMotion();
   const priceRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const entries = useTicker();
 
   const items = [...entries, ...entries]; // duplicate for seamless loop
 
